@@ -1,0 +1,28 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cache-demo
+  
+  # Redis 配置
+  redis:
+    host: localhost
+    port: 6379
+    password: 
+    database: 0
+    # 连接池配置
+    lettuce:
+      pool:
+        max-active: 8
+        max-wait: -1ms
+        max-idle: 8
+        min-idle: 0
+    # 超时配置
+    timeout: 2000ms
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.example.cache: DEBUG
