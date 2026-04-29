@@ -1,6 +1,6 @@
 # Caffeine + Redis 多级缓存 Demo
 
-基于 Spring Boot 2.7+ 的多级缓存示例项目，使用 Spring Cache 抽象实现 Caffeine（本地缓存）和 Redis（分布式缓存）的多级缓存。
+基于 Spring Boot 2.7+ 的多级缓存示例项目，使用 Spring Cache 抽象实现 Caffeine（本地缓存）和 Redis（分布式缓存）的多级缓存，数据持久化使用 MySQL 数据库。
 
 ## 项目结构
 
@@ -9,13 +9,16 @@ cache_test/
 ├── src/main/java/com/example/cache/
 │   ├── CacheDemoApplication.java    # 启动类
 │   ├── config/
-│   │   └── CacheConfig.java         # Spring Cache 配置
+│   │   ├── MultiLevelCacheManager.java  # 多级缓存管理器
+│   │   └── DataInitializer.java     # 数据初始化组件
 │   ├── controller/
 │   │   └── CacheController.java     # 测试接口
 │   ├── entity/
-│   │   └── User.java                # 用户实体
+│   │   └── User.java                # 用户实体（JPA）
+│   ├── repository/
+│   │   └── UserRepository.java      # 用户数据访问接口
 │   └── service/
-│       └── CacheService.java        # 缓存服务层（使用 @Cacheable 等注解）
+│       └── CacheService.java        # 缓存服务层
 ├── src/main/resources/
 │   └── application.yml              # 配置文件
 ├── src/test/java/com/example/cache/
@@ -36,7 +39,27 @@ Spring Cache 支持同时配置多个 CacheManager，默认使用 Caffeine 作�
 
 ## 快速开始
 
-### 1. 启动 Redis
+### 1. 准备 MySQL 数据库
+
+确保已安装 MySQL 并启动服务，然后创建数据库：
+
+```sql
+CREATE DATABASE IF NOT EXISTS stock DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 2. 配置数据库连接
+
+编辑 `src/main/resources/application.yml`，修改数据库连接信息：
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/stock?useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: your_password  # 修改为你的 MySQL 密码
+```
+
+### 3. 启动 Redis
 
 ```bash
 # 使用 Docker 启动
@@ -46,13 +69,13 @@ docker run -d -p 6379:6379 redis:latest
 redis-server
 ```
 
-### 2. 清除 Redis 旧数据（重要）
+### 4. 清除 Redis 旧数据（重要）
 
 ```bash
 redis-cli FLUSHALL
 ```
 
-### 3. 启动应用
+### 5. 启动应用
 
 ```bash
 cd cache_test
@@ -60,7 +83,9 @@ mvn clean package -DskipTests
 java -jar target/cache-demo-1.0.0-SNAPSHOT.jar
 ```
 
-### 4. 测试接口
+应用启动时会自动创建数据库表并插入初始测试数据。
+
+### 6. 测试接口
 
 ```bash
 # 获取用户（第一次查询，访问数据库）
@@ -68,6 +93,12 @@ curl http://localhost:8080/api/cache/user/1
 
 # 获取用户（第二次查询，命中缓存）
 curl http://localhost:8080/api/cache/user/1
+
+# 获取用户（直连数据库，不使用缓存，用于性能对比）
+curl http://localhost:8080/api/cache/user/db/1
+
+# 获取所有用户（直连数据库，不使用缓存）
+curl http://localhost:8080/api/cache/users/db
 
 # 保存用户
 curl -X POST http://localhost:8080/api/cache/user \
@@ -97,6 +128,14 @@ curl -X POST http://localhost:8080/api/cache/clear
 ```
 
 ## 配置说明
+
+### MySQL 数据库配置
+
+- 数据库名：`stock`
+- 地址：`localhost:3306`
+- 默认用户名：`root`
+- 默认密码：`root`（请根据实际情况修改）
+- 表名：`user`（应用启动时自动创建）
 
 ### Redis 配置
 

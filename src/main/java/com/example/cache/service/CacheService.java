@@ -2,30 +2,27 @@ package com.example.cache.service;
 
 import com.example.cache.config.MultiLevelCacheManager;
 import com.example.cache.entity.User;
+import com.example.cache.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Optional;
 
 /**
  * 缓存服务层
- * 模拟从数据库查询数据，使用多级缓存
+ * 使用真实 MySQL 数据库进行数据读写，配合多级缓存
  */
 @Service
 public class CacheService {
 
-    // 模拟数据库
-    private final Map<Long, User> database = new ConcurrentHashMap<>();
-
+    private final UserRepository userRepository;
     private final MultiLevelCacheManager cacheManager;
 
-    public CacheService(MultiLevelCacheManager cacheManager) {
+    public CacheService(UserRepository userRepository, MultiLevelCacheManager cacheManager) {
+        this.userRepository = userRepository;
         this.cacheManager = cacheManager;
-        // 初始化一些测试数据
-        database.put(1L, new User(1L, "张三", 25, "zhangsan@example.com"));
-        database.put(2L, new User(2L, "李四", 30, "lisi@example.com"));
-        database.put(3L, new User(3L, "王五", 28, "wangwu@example.com"));
     }
 
     /**
@@ -33,14 +30,9 @@ public class CacheService {
      */
     public User getUserById(Long id) {
         return cacheManager.get("userCache", id, () -> {
-            // 模拟数据库查询延迟
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
             System.out.println("  >>> 查询数据库获取用户：" + id);
-            return database.get(id);
+            Optional<User> user = userRepository.findById(id);
+            return user.orElse(null);
         });
     }
 
@@ -48,14 +40,10 @@ public class CacheService {
      * 保存用户
      */
     public User saveUser(User user) {
-        // 模拟生成 ID
-        if (user.getId() == null) {
-            user.setId(System.currentTimeMillis());
-        }
-        database.put(user.getId(), user);
+        User savedUser = userRepository.save(user);
         // 写入缓存
-        cacheManager.put("userCache", user.getId(), user);
-        return user;
+        cacheManager.put("userCache", savedUser.getId(), savedUser);
+        return savedUser;
     }
 
     /**
@@ -63,18 +51,19 @@ public class CacheService {
      */
     public User updateUser(User user) {
         if (user.getId() != null) {
-            database.put(user.getId(), user);
+            User updatedUser = userRepository.save(user);
             // 删除缓存，下次查询时会重新加载
-            cacheManager.evict("userCache", user.getId());
+            cacheManager.evict("userCache", updatedUser.getId());
+            return updatedUser;
         }
-        return user;
+        return null;
     }
 
     /**
      * 删除用户
      */
     public void deleteUser(Long id) {
-        database.remove(id);
+        userRepository.deleteById(id);
         cacheManager.evict("userCache", id);
     }
 
@@ -83,5 +72,28 @@ public class CacheService {
      */
     public void clearCache() {
         cacheManager.clear("userCache");
+    }
+
+    /**
+     * 根据 ID 获取用户（直接查询数据库，不使用缓存）
+     * 用于对比缓存性能
+     */
+    public User getUserByIdDirect(Long id) {
+        System.out.println("  >>> 【直连数据库】查询用户：" + id);
+        Optional<User> user = userRepository.findById(id);
+        return user.orElse(null);
+    }
+
+    /**
+     * 获取所有用户（直接查询数据库，不使用缓存）
+     */
+    public Map<Long, User> getAllUsersDirect() {
+        System.out.println("  >>> 【直连数据库】查询所有用户");
+        List<User> users = userRepository.findAll();
+        Map<Long, User> userMap = new HashMap<>();
+        for (User user : users) {
+            userMap.put(user.getId(), user);
+        }
+        return userMap;
     }
 }

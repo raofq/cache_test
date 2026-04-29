@@ -1,17 +1,28 @@
 package com.example.cache.entity;
 
+import javax.persistence.*;
 import java.io.Serializable;
 
 /**
  * 用户实体类
  */
+@Entity
+@Table(name = "user")
 public class User implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 50)
     private String name;
+
+    @Column(length = 3)
     private Integer age;
+
+    @Column(length = 100)
     private String email;
 
     public User() {

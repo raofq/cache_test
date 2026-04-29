@@ -1,7 +1,0 @@
-/Users/dasy/develop/cache_test/src/main/java/com/example/cache/CacheDemoApplication.java
-/Users/dasy/develop/cache_test/src/main/java/com/example/cache/service/CacheService.java
-/Users/dasy/develop/cache_test/src/main/java/com/example/cache/config/RedisConfig.java
-/Users/dasy/develop/cache_test/src/main/java/com/example/cache/config/MultiLevelCacheManager.java
-/Users/dasy/develop/cache_test/src/main/java/com/example/cache/entity/User.java
-/Users/dasy/develop/cache_test/src/main/java/com/example/cache/controller/CacheController.java
-/Users/dasy/develop/cache_test/src/main/java/com/example/cache/config/CaffeineConfig.java

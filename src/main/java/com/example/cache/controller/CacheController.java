@@ -4,6 +4,8 @@ import com.example.cache.entity.User;
 import com.example.cache.service.CacheService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 /**
  * 缓存测试 Controller
  */
@@ -24,6 +26,23 @@ public class CacheController {
     @GetMapping("/user/{id}")
     public User getUserById(@PathVariable Long id) {
         return cacheService.getUserById(id);
+    }
+
+    /**
+     * 根据 ID 获取用户（直接查询数据库，不使用缓存）
+     * 用于对比缓存性能
+     */
+    @GetMapping("/user/db/{id}")
+    public User getUserByIdDirect(@PathVariable Long id) {
+        return cacheService.getUserByIdDirect(id);
+    }
+
+    /**
+     * 获取所有用户（直接查询数据库，不使用缓存）
+     */
+    @GetMapping("/users/db")
+    public Map<Long, User> getAllUsersDirect() {
+        return cacheService.getAllUsersDirect();
     }
 
     /**

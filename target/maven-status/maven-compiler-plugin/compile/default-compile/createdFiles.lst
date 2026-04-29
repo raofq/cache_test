@@ -1,7 +1,0 @@
-com/example/cache/config/CaffeineConfig.class
-com/example/cache/controller/CacheController.class
-com/example/cache/CacheDemoApplication.class
-com/example/cache/entity/User.class
-com/example/cache/config/MultiLevelCacheManager.class
-com/example/cache/service/CacheService.class
-com/example/cache/config/RedisConfig.class
